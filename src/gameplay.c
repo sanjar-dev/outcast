@@ -5,6 +5,7 @@
 #include "shared.h"
 #include "screens.h"
 #include "sprite.h"
+#include "tilemap.h"
 
 // static const char *draw_string = "Where I am from, there is a well-known legend that has been handed down from ancient times. It says \"When the chosen boy reaches the point, he will find the light. The passing of time will shatter the nightmare rock and will reveal the path of light.\" You see, it is my opinion that you are that boy, Ness.";
 static bool is_dialogue = false;
@@ -20,7 +21,7 @@ static float dialogue_char_shown = 0.0f;
 
 static Texture2D dialogue_npatch;
 static Texture2D portrait_texturesheet;
-static Rectangle *portrait_frames = NULL;
+static Animation portrait_animation = { 0 };
 static Sprite portrait_sprite = { 0 };
 
 static char dialogue_string[1024] = { 0 };
@@ -28,14 +29,19 @@ static char dialogue_string[1024] = { 0 };
 static Player player = { 0 };
 static Enemy *enemies = NULL;
 
+static Texture2D tileset;
+static Tilemap tilemap;
+
 void gameplay_init()
 {
 	// load all assets
 	dialogue_npatch = LoadTexture("assets/ui.png");
 	portrait_texturesheet = LoadTexture("assets/circle.png");
+	tileset = LoadTexture("assets/tileset.png");
 
-	if (portrait_texturesheet.width) portrait_frames = create_frames_from_texturesheet(portrait_texturesheet, 64, 64);
-	portrait_sprite = create_sprite(portrait_texturesheet, portrait_frames, (Vector2){ 0.0f, 0.0f }, WHITE, 6);
+	if (portrait_texturesheet.width) portrait_animation = create_animation_from_texturesheet(portrait_texturesheet, 64, 64);
+	// portrait_sprite = create_sprite(portrait_texturesheet, portrait_frames, (Vector2){ 0.0f, 0.0f }, WHITE, 6);
+	portrait_sprite = create_sprite(portrait_animation, (Vector2){ 0.0f, 0.0f, }, WHITE, 6);
 
 	// setup screen
 	dialogue_string[0] = '\0';
@@ -57,13 +63,40 @@ void gameplay_init()
 		arrput(enemies, enemy);
 	}
 
+	tilemap = create_tilemap(30, 20, 32, 32, tileset);
+	csv_tiles_to_tilemap((int[]){
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,3,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+		1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+	}, 30 * 20, tilemap);
+	tilemap.tiles[5] = (Tile){ 0, 1 };
 }
 
 void gameplay_cleanup()
 {
-	destroy_frames(portrait_frames);
+	destroy_tilemap(&tilemap);
+
+	destroy_animation(portrait_animation);
 
 	// unload assets
+	UnloadTexture(tileset);
 	UnloadTexture(portrait_texturesheet);
 	UnloadTexture(dialogue_npatch);
 
@@ -141,6 +174,8 @@ void gameplay_update()
 void gameplay_render()
 {
 	Vector2 mouse_pos = get_screen_mouse_pos();
+
+	render_tilemap(&tilemap);
 
 	// draw dead enemies
 	for (int i = 0; i < arrlenu(enemies); i++) {

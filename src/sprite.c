@@ -12,12 +12,12 @@ void sprite_animate(Sprite *sprite)
 
 void sprite_render(Sprite *sprite, Vector2 position)
 {
-	Rectangle current_frame = sprite->frames[sprite->current_frame % arrlenu(sprite->frames)];
+	Rectangle current_frame = sprite->animation.frames[sprite->current_frame % arrlenu(sprite->animation.frames)];
 	Vector2 dest_pos = {
 		position.x - current_frame.width * sprite->origin.x,
 		position.y - current_frame.height * sprite->origin.y
 	};
-	DrawTextureRec(sprite->texture, current_frame, dest_pos, sprite->tint);
+	DrawTextureRec(sprite->animation.texture, current_frame, dest_pos, sprite->tint);
 	DrawRectangleLines(dest_pos.x, dest_pos.y, current_frame.width, current_frame.height, GREEN);
 	DrawPixel(position.x, position.y, RED);
 }
@@ -28,11 +28,10 @@ void sprite_set_frame(Sprite *sprite, int frame)
 	sprite->timer = 0.0f;
 }
 
-Sprite create_sprite(Texture2D texture, Rectangle* frames, Vector2 origin, Color tint, int fps)
+Sprite create_sprite(Animation animation, Vector2 origin, Color tint, int fps)
 {
 	Sprite sprite = {
-		.texture = texture,
-		.frames = frames,
+		.animation = animation,
 		.origin = origin,
 		.tint = tint,
 		.fps = fps,
@@ -42,10 +41,10 @@ Sprite create_sprite(Texture2D texture, Rectangle* frames, Vector2 origin, Color
 	return sprite;
 }
 
-Rectangle *create_frames_from_texturesheet(Texture2D texture, int width, int height)
+Animation create_animation_from_texturesheet(Texture2D texture, int width, int height)
 {
 	if (texture.width <= 0 || texture.height <= 0) {
-		return NULL;
+		return (Animation){ texture, NULL };
 	}
 	int hframes = texture.width / width;
 	int vframes = texture.height / height;
@@ -56,10 +55,10 @@ Rectangle *create_frames_from_texturesheet(Texture2D texture, int width, int hei
 			arrput(frames, frame);
 		}
 	}
-	return frames;
+	return (Animation){ texture, frames };
 }
 
-void destroy_frames(Rectangle *frames)
+void destroy_animation(Animation animation)
 {
-	arrfree(frames);
+	arrfree(animation.frames);
 }

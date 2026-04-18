@@ -7,6 +7,7 @@ add_executable(game
 	src/shared.c
 	src/screens.c
 	src/sprite.c
+	src/tilemap.c
 	src/gameplay.c
 	src/credits.c
 	src/utf8.c
