@@ -4,11 +4,20 @@
 #include <raymath.h>
 #include <stddef.h>
 
+// #define DEBUG_SPRITES
+
 // SHARED TYPES
 typedef enum {
-	RUNNING,
+	PLAY,
+	DIALOGUE,
 	PAUSED,
 } GameState;
+
+typedef enum {
+	ENGLISH,
+	RUSSIAN,
+	LANGUAGE_MAX
+} GameLanguage;
 
 // GLOBAL VARIABLES
 extern const int screen_width;
@@ -17,8 +26,21 @@ extern const int window_base_width;
 extern const int window_base_height;
 extern RenderTexture2D screen_render_target;
 
+extern GameState game_state;
+extern GameLanguage game_language;
+
 extern Font shared_font;
 extern const float shared_font_size;
+extern Texture2D items_texture;
+
+extern Music music_rain;
+extern Music floor2_music;
+extern Music boss_music;
+extern Sound sfx_weapon;
+extern Sound sfx_enemy_hit1;
+extern Sound sfx_enemy_hit2;
+extern Sound sfx_enemy_detect;
+extern Sound sfx_hit;
 
 // SHARED FUNCTION CALLS
 extern void shared_init();

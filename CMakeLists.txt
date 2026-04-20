@@ -8,9 +8,23 @@ add_executable(game
 	src/screens.c
 	src/sprite.c
 	src/tilemap.c
+	src/dialogue.c
+	src/locale.c
+
+	# screens
 	src/gameplay.c
 	src/credits.c
+	src/prologue.c
+	src/title.c
+
+	# third party
 	src/utf8.c
+	src/cJSON.c
+)
+
+add_custom_command(
+	TARGET game PRE_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:game>/assets
 )
 
 if (WIN32)
@@ -48,11 +62,6 @@ if (EMSCRIPTEN)
 		third_party/raylib-5.5_emscripten/lib
 	)
 
-	add_custom_command(
-		TARGET game PRE_BUILD
-		COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:game>/assets
-	)
-
 	set_target_properties(game PROPERTIES SUFFIX ".html")
-	target_link_options(game PRIVATE -sUSE_GLFW=3 --preload-file assets --shell-file ${CMAKE_SOURCE_DIR}/minshell.html)
+	target_link_options(game PRIVATE -sUSE_GLFW=3 -sEXPORTED_RUNTIME_METHODS=HEAPF32 --preload-file assets --shell-file ${CMAKE_SOURCE_DIR}/minshell.html)
 endif ()

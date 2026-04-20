@@ -1,4 +1,5 @@
 #include "sprite.h"
+#include "shared.h"
 
 void sprite_animate(Sprite *sprite)
 {
@@ -14,12 +15,29 @@ void sprite_render(Sprite *sprite, Vector2 position)
 {
 	Rectangle current_frame = sprite->animation.frames[sprite->current_frame % arrlenu(sprite->animation.frames)];
 	Vector2 dest_pos = {
-		position.x - current_frame.width * sprite->origin.x,
-		position.y - current_frame.height * sprite->origin.y
+		position.x - sprite->origin.x,
+		position.y - sprite->origin.y
 	};
 	DrawTextureRec(sprite->animation.texture, current_frame, dest_pos, sprite->tint);
+#ifdef DEBUG_SPRITES
 	DrawRectangleLines(dest_pos.x, dest_pos.y, current_frame.width, current_frame.height, GREEN);
 	DrawPixel(position.x, position.y, RED);
+#endif
+}
+
+void sprite_render_rotation(Sprite *sprite, Vector2 position, float rotation)
+{
+	Rectangle current_frame_rect = sprite->animation.frames[sprite->current_frame % arrlenu(sprite->animation.frames)];
+	// DrawTextureRec(sprite->animation.texture, current_frame_rect, dest_pos, sprite->tint);
+	DrawTexturePro(sprite->animation.texture,
+		current_frame_rect,
+		(Rectangle){ position.x, position.y, current_frame_rect.width, current_frame_rect.height },
+		sprite->origin, rotation, sprite->tint
+	);
+#ifdef DEBUG_SPRITES
+	DrawRectangleLines(dest_pos.x, dest_pos.y, current_frame.width, current_frame.height, GREEN);
+	DrawPixel(position.x, position.y, RED);
+#endif
 }
 
 void sprite_set_frame(Sprite *sprite, int frame)
@@ -56,6 +74,15 @@ Animation create_animation_from_texturesheet(Texture2D texture, int width, int h
 		}
 	}
 	return (Animation){ texture, frames };
+}
+
+Animation create_animation_from_frames(Texture2D texture, const Rectangle *frames, int frames_count)
+{
+	Rectangle *new_frames = NULL;
+	for (int i = 0; i < frames_count; i++) {
+		arrput(new_frames, frames[i]);
+	}
+	return (Animation){ texture, new_frames };
 }
 
 void destroy_animation(Animation animation)

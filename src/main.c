@@ -13,6 +13,12 @@ static bool exiting = false;
 
 void iterate()
 {
+#ifndef PLATFORM_WEB
+	if (IsKeyPressed(KEY_F11)) {
+		ToggleBorderlessWindowed();
+	}
+#endif
+
 	// update current screen
 	// SCREEN MUST BE INITIALIZED BEFOREHAND
 	current_screen_update();
@@ -35,21 +41,26 @@ void iterate()
 	EndTextureMode();
 
 	// rendering to window
+	// poor man's min
+	float scale = MIN((float)GetScreenWidth()/screen_width, (float)GetScreenHeight()/screen_height);
 	BeginDrawing();
 		ClearBackground(BLACK);
 		DrawTexturePro(screen_render_target.texture,
 			(Rectangle){ 0.0f, 0.0f, screen_render_target.texture.width, -screen_render_target.texture.height },
-			(Rectangle){ 0.0f, 0.0f, GetScreenWidth(), GetScreenHeight() },
+			(Rectangle){ (GetScreenWidth() - screen_width * scale) * 0.5f, (GetScreenHeight() - screen_height * scale) * 0.5f,
+				(float)screen_width * scale, (float)screen_height * scale },
 			(Vector2){ 0.0f, 0.0f }, 0.0f, WHITE
 		);
-		DrawFPS(16, 16);
+		// DrawFPS(16, 16);
 	EndDrawing();
 }
 
 int main(int argc, char *argv[])
 {
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-	InitWindow(window_base_width, window_base_height, "Game");
+	InitWindow(window_base_width, window_base_height, "Outcast");
+	InitAudioDevice();
+	SetWindowMinSize(screen_width, screen_height);
 	SetExitKey(0);
 
 	shared_init();

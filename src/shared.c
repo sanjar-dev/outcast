@@ -1,15 +1,30 @@
 #include "shared.h"
+#include "raylib.h"
 #include "utf8.h"
 
 // global variables
-const int screen_width = 640;
-const int screen_height = 360;
-const int window_base_width = 1280;
-const int window_base_height = 720;
-RenderTexture2D screen_render_target;
+const int screen_width = 320;
+const int screen_height = 180;
+const int window_base_width = 320*3;
+const int window_base_height = 180*3;
+RenderTexture2D screen_render_target = { 0 };
 
-Font shared_font;
-const float shared_font_size = 16.0f;
+GameState game_state = PLAY;
+GameLanguage game_language = RUSSIAN;
+
+Font shared_font = { 0 };
+const float shared_font_size = 10.0f;
+Texture2D items_texture = { 0 };
+
+// Music current_music = { 0 };
+Music floor2_music = { 0 };
+Music boss_music = { 0 };
+Music music_rain = { 0 };
+Sound sfx_weapon = { 0 };
+Sound sfx_enemy_hit1 = { 0 };
+Sound sfx_enemy_hit2 = { 0 };
+Sound sfx_enemy_detect = { 0 };
+Sound sfx_hit = { 0 };
 
 void shared_init()
 {
@@ -20,10 +35,31 @@ void shared_init()
 	for (int i = 0; i < 95; i++) codepoints[i] = 32 + i;
 	for (int i = 0; i < 255; i++) codepoints[96 + i] = 0x400 + i;
 	shared_font = LoadFontEx("assets/fonts/unifont.otf", shared_font_size, codepoints, 512);
+
+	items_texture = LoadTexture("assets/items.png");
+
+	music_rain = LoadMusicStream("assets/audio/rain_and_thunders_kindland.ogg");
+	floor2_music = LoadMusicStream("assets/audio/face_me_solstice.ogg");
+	boss_music = LoadMusicStream("assets/audio/sight_solsitce.ogg");
+	sfx_weapon = LoadSound("assets/sfx/weapon.wav");
+	sfx_enemy_hit1 = LoadSound("assets/sfx/rain_monster1.wav");
+	sfx_enemy_hit2 = LoadSound("assets/sfx/rain_monster2.wav");
+	sfx_enemy_detect = LoadSound("assets/sfx/detect.wav");
+	sfx_hit = LoadSound("assets/sfx/hurt.wav");
+	SetSoundVolume(sfx_hit, 2.0f);
 }
 
 void shared_cleanup()
 {
+	UnloadSound(sfx_hit);
+	UnloadSound(sfx_enemy_hit2);
+	UnloadSound(sfx_enemy_hit1);
+	UnloadSound(sfx_weapon);
+	UnloadMusicStream(boss_music);
+	UnloadMusicStream(music_rain);
+	UnloadMusicStream(floor2_music);
+
+	UnloadTexture(items_texture);
 	UnloadFont(shared_font);
 	UnloadRenderTexture(screen_render_target);
 }
@@ -250,11 +286,13 @@ void DrawTextBoxedSelectable(Font font, const char *text, Rectangle rec, float f
 		}
 		else
 		{
+			// float line_height = font.baseSize + (float)font.baseSize/2;
+			float line_height = font.baseSize + (float)font.baseSize*0.3;
 			if (codepoint == '\n')
 			{
 				if (!wordWrap)
 				{
-					textOffsetY += (font.baseSize + (float)font.baseSize/2)*scaleFactor;
+					textOffsetY += line_height*scaleFactor;
 					textOffsetX = 0;
 				}
 			}
@@ -262,7 +300,7 @@ void DrawTextBoxedSelectable(Font font, const char *text, Rectangle rec, float f
 			{
 				if (!wordWrap && ((textOffsetX + glyphWidth) > rec.width))
 				{
-					textOffsetY += (font.baseSize + (float)font.baseSize/2)*scaleFactor;
+					textOffsetY += line_height*scaleFactor;
 					textOffsetX = 0;
 				}
 
@@ -286,7 +324,7 @@ void DrawTextBoxedSelectable(Font font, const char *text, Rectangle rec, float f
 
 			if (wordWrap && (i == endLine))
 			{
-				textOffsetY += (font.baseSize + (float)font.baseSize/2)*scaleFactor;
+				textOffsetY += line_height*scaleFactor;
 				textOffsetX = 0;
 				startLine = endLine;
 				endLine = -1;
