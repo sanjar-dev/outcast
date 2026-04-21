@@ -41,14 +41,15 @@ void title_cleanup()
 void title_update()
 {
 	if (state == CHOOSE_LANGUAGE) {
-		if (IsKeyPressed(KEY_SPACE)) {
+		if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER)) {
 			state = MAIN_MENU;
-			game_language = choice;
+			game_language = choice % LANGUAGE_MAX;
 			choice = 0;
 		}
-
-		if (IsKeyPressed(KEY_DOWN) && choice < 2) choice += 1;
-		if (IsKeyPressed(KEY_UP) && choice > 0) choice -= 1;
+		if (IsKeyPressed(KEY_DOWN))
+			choice += 1;
+		if (IsKeyPressed(KEY_UP))
+			choice -= 1;
 	} else if (state == MAIN_MENU) {
 		animation += GetFrameTime() * 0.75f;
 		if (animation > 1.0f) animation = 1.0f;
