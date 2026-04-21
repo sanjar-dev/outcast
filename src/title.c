@@ -66,17 +66,14 @@ void title_render()
 	if (state == CHOOSE_LANGUAGE) {
 		DrawTexture(title_white, 0, 0, WHITE);
 
-		// 160 92
-		// when adding languages change here
-		const int num_of_lang = 2;
-		for (int i = 0; i < num_of_lang; i++) {
+		for (int i = 0; i < LANGUAGE_MAX; i++) {
 			DrawTextEx(
 				shared_font,
 				i_to_string(i),
 				(Vector2){
 					(int)(screen_width * 0.5f - MeasureTextEx(shared_font, i_to_string(i), shared_font_size, 1.0f).x * 0.5f),
 					(int)(92.0f + (shared_font_size * 1.5f) * i)
-				}, shared_font_size, 1.0f, (choice % num_of_lang == i) ? ORANGE : WHITE
+				}, shared_font_size, 1.0f, (choice % LANGUAGE_MAX == i) ? ORANGE : WHITE
 			);
 		}
 
