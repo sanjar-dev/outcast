@@ -4,7 +4,9 @@
 #include <raymath.h>
 #include "sprite.h"
 #include "screens.h"
+#include "player.h"
 
+/*
 typedef struct {
 	// Rectangle rect;
 	int lives;
@@ -13,6 +15,7 @@ typedef struct {
 	Vector2 direction;
 	Sprite sprite;
 } Player;
+*/
 
 typedef enum {
 	SEARCH,
@@ -66,29 +69,29 @@ typedef struct {
 	GameplayMap gate_dest;
 } Item;
 
-typedef struct {
-	Vector2 position;
-	float direction;
-	float radius;
-	float lifetime;
-} BigGuyBullet;
+// typedef struct {
+	// Vector2 position;
+	// float direction;
+	// float radius;
+	// float lifetime;
+// } BigGuyBullet;
 
-typedef enum {
-	MOVING,
-	SHOOTING,
-	DYING,
-	DEAD,
-} BigGuyState;
+// typedef enum {
+	// MOVING,
+	// SHOOTING,
+	// DYING,
+	// DEAD,
+// } BigGuyState;
 
-typedef struct {
-	Vector2 position;
-	Vector2 offset;
-	float radius;
-	float timer;
-	int lives;
-	BigGuyState state;
-	BigGuyBullet *bullets;
-} BigGuy;
+// typedef struct {
+	// Vector2 position;
+	// Vector2 offset;
+	// float radius;
+	// float timer;
+	// int lives;
+	// BigGuyState state;
+	// BigGuyBullet *bullets;
+// } BigGuy;
 
 extern void gameplay_init();
 extern void gameplay_cleanup();

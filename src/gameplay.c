@@ -289,15 +289,16 @@ void gameplay_init()
 	weapon_effect_anim = create_animation_from_texturesheet(weapon_effect_texture, 32, 32);
 
 	// setup screen
-	player = (Player){
-		.lives = 5,
-		.speed = 100.0f,
-		.sprite = (Sprite){
-			player_move_right_anim,
-			(Vector2){ 16.0f, 31.0f }, WHITE, 6, 0, 0.0f
-		},
-		.position = { 0.0f, 0.0f },
-	};
+	// player = (Player){
+		// .lives = 5,
+		// .speed = 100.0f,
+		// .sprite = (Sprite){
+			// player_move_right_anim,
+			// (Vector2){ 16.0f, 31.0f }, WHITE, 6, 0, 0.0f
+		// },
+		// .position = { 0.0f, 0.0f },
+	// };
+	player = player_create(0, 0, player_move_right_anim, player_move_left_anim, player_move_down_anim, player_move_up_anim);
 
 	weapon = (Weapon){
 		.player = &player,
@@ -402,23 +403,25 @@ void gameplay_update()
 				}
 			}
 
+			player_update(&player);
+
 			// move PLAYER with input
-			Vector2 input = (Vector2){
-				((IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) ? 1 : 0) - ((IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) ? 1 : 0),
-				((IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) ? 1 : 0) - ((IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) ? 1 : 0)
-			};
-			input = Vector2Normalize(input);
-			if (input.x != 0 || input.y != 0) {
-				player.position.x += input.x * player.speed * GetFrameTime();
-				player.position.y += input.y * player.speed * GetFrameTime();
-				player.direction = input;
-				if (input.x != 0) player.sprite.animation = (input.x > 0) ? player_move_right_anim : player_move_left_anim;
-				if (input.y != 0) player.sprite.animation = (input.y > 0) ? player_move_down_anim : player_move_up_anim;
-				if (input.x != 0 && input.y > 0) player.sprite.animation = (input.x > 0) ? player_move_rd_anim : player_move_ld_anim;
-				sprite_animate(&player.sprite);
-			} else {
-				sprite_set_frame(&player.sprite, 0);
-			}
+			// Vector2 input = (Vector2){
+				// ((IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) ? 1 : 0) - ((IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) ? 1 : 0),
+				// ((IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) ? 1 : 0) - ((IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) ? 1 : 0)
+			// };
+			// input = Vector2Normalize(input);
+			// if (input.x != 0 || input.y != 0) {
+				// player.position.x += input.x * player.speed * GetFrameTime();
+				// player.position.y += input.y * player.speed * GetFrameTime();
+				// player.direction = input;
+				// if (input.x != 0) player.sprite.animation = (input.x > 0) ? player_move_right_anim : player_move_left_anim;
+				// if (input.y != 0) player.sprite.animation = (input.y > 0) ? player_move_down_anim : player_move_up_anim;
+				// if (input.x != 0 && input.y > 0) player.sprite.animation = (input.x > 0) ? player_move_rd_anim : player_move_ld_anim;
+				// sprite_animate(&player.sprite);
+			// } else {
+				// sprite_set_frame(&player.sprite, 0);
+			// }
 			player.position = Vector2Clamp(player.position, (Vector2){ 0.0f, 0.0f }, (Vector2){ tilemap.width * tilemap.tile_width, tilemap.height * tilemap.tile_height });
 
 			// simulate enemy
@@ -623,7 +626,8 @@ void gameplay_render()
 	}
 
 	// draw player
-	sprite_render(&player.sprite, player.position);
+	// sprite_render(&player.sprite, player.position);
+	player_render(&player);
 
 	// render weapon
 	DrawTexturePro(weapon.texture,

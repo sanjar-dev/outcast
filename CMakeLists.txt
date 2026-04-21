@@ -10,6 +10,7 @@ add_executable(game
 	src/tilemap.c
 	src/dialogue.c
 	src/locale.c
+	src/player.c
 
 	# screens
 	src/gameplay.c

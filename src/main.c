@@ -14,6 +14,7 @@ static bool exiting = false;
 void iterate()
 {
 #ifndef PLATFORM_WEB
+	// toggle fullscreen
 	if (IsKeyPressed(KEY_F11)) {
 		ToggleBorderlessWindowed();
 	}
