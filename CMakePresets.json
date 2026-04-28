@@ -1,8 +1,21 @@
 {
-  "version": 9,
+  "version": 10,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 10,
+    "patch": 0
+  },
   "configurePresets": [
     {
-      "name": "default",
+      "name": "web",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-web",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+      }
+    },
+    {
+      "name": "windows",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
@@ -13,15 +26,7 @@
       }
     },
     {
-      "name": "web",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build_web",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "C:/Tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
-      }
-    },
-    {
-      "name": "default-linux",
+      "name": "linux",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
@@ -29,14 +34,6 @@
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-      }
-    },
-    {
-      "name": "web-linux",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build_web",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "~/tools/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
       }
     }
   ]

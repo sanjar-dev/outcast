@@ -1,9 +1,10 @@
+#include <stdbool.h>
 #include <raylib.h>
-#include "shared.h"
-#include "screens.h"
+#include "game/shared.h"
+#include "game/screens.h"
 
 #define STB_DS_IMPLEMENTATION
-#include "stb_ds.h"
+#include <stb_ds.h>
 
 #ifdef PLATFORM_WEB
 #include <emscripten/emscripten.h>

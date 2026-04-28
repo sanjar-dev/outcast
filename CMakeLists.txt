@@ -3,24 +3,33 @@ cmake_minimum_required(VERSION 3.10)
 project(game)
 
 add_executable(game
+	# main
 	src/main.c
-	src/shared.c
-	src/screens.c
-	src/sprite.c
-	src/tilemap.c
-	src/dialogue.c
-	src/locale.c
-	src/player.c
 
-	# screens
-	src/gameplay.c
-	src/credits.c
-	src/prologue.c
-	src/title.c
+	# core
+	src/core/sprite.c
+	src/core/tilemap.c
 
-	# third party
-	src/utf8.c
-	src/cJSON.c
+	# game
+	src/game/shared.c
+	src/game/locale.c
+	src/game/screens.c
+	src/game/dialogue.c
+	src/game/player.c
+
+	# game screens
+	src/game/title.c
+	src/game/prologue.c
+	src/game/gameplay.c
+	src/game/credits.c
+
+	# embedded third party code
+	src/embed/cJSON.c
+	src/embed/utf8.c
+)
+
+target_include_directories(game PRIVATE
+	src src/embed
 )
 
 add_custom_command(
@@ -34,11 +43,11 @@ if (WIN32)
 	)
 
 	target_include_directories(game PRIVATE
-		third_party/raylib-5.5_win64_msvc16/include
+		third_party/raylib-6.0_win64_msvc16/include
 	)
 
 	target_link_directories(game PRIVATE
-		third_party/raylib-5.5_win64_msvc16/lib
+		third_party/raylib-6.0_win64_msvc16/lib
 	)
 endif ()
 
@@ -52,15 +61,15 @@ if (EMSCRIPTEN)
 	target_compile_definitions(game PRIVATE PLATFORM_WEB=1)
 
 	target_link_libraries(game PRIVATE
-		raylib
+		raylib.web
 	)
 
 	target_include_directories(game PRIVATE
-		third_party/raylib-5.5_emscripten/include
+		third_party/raylib-6.0_webassembly/include
 	)
 
 	target_link_directories(game PRIVATE
-		third_party/raylib-5.5_emscripten/lib
+		third_party/raylib-6.0_webassembly/lib
 	)
 
 	set_target_properties(game PROPERTIES SUFFIX ".html")
